@@ -198,7 +198,6 @@ class MainActivity : AppCompatActivity() {
         binding.swReturnHome.isChecked = cfg.returnHomeWhenDone
         binding.swLockScreen.isChecked = cfg.lockScreenWhenDone
 
-        val cfg = repo.loadConfig()
         val activeProfile = cfg.profiles.firstOrNull { it.id == selectedProfileId } ?: cfg.profiles.first()
         selectedProfileId = activeProfile.id
         binding.btnSelectProfile.text = "Task: ${activeProfile.name}"
