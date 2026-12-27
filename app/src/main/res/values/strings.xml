@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">BossScheduler</string>
+    <string name="accessibility_service_description">
+        Opens your scheduled game, finds configured buttons/UI on screen using template matching, taps them, and closes/locks the screen when done.
+    </string>
+    <string name="unlock_notification_title">Scheduled Game Task Ready</string>
+</resources>
