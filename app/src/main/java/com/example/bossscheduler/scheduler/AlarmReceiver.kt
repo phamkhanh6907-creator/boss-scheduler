@@ -34,7 +34,7 @@ class AlarmReceiver : BroadcastReceiver() {
         wakeLock.acquire(10_000L)
 
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
-        if (!km.isKeyguardLocked) {
+        if (!km.isKeyguardLocked || !km.isKeyguardSecure) {
             // Phone is unlocked (or using Extend Unlock): run immediately.
             TaskRunner.start(context, "Schedule $scheduleTime", profileId)
         } else {
