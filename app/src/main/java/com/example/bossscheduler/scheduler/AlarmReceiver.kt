@@ -31,7 +31,7 @@ class AlarmReceiver : BroadcastReceiver() {
             PowerManager.SCREEN_BRIGHT_WAKE_LOCK or PowerManager.ACQUIRE_CAUSES_WAKEUP,
             "BossScheduler:AlarmWake"
         )
-        wakeLock.acquire(10_000L)
+        wakeLock.acquire(3_000L)
 
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         if (!km.isKeyguardLocked || !km.isKeyguardSecure) {

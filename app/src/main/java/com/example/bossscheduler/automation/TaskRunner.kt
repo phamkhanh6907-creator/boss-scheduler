@@ -25,7 +25,7 @@ import java.util.Locale
 object TaskRunner {
 
     private const val TAG = "TaskRunner"
-    private const val SCREENSHOT_POLL_INTERVAL_MS = 1_100L
+    private const val SCREENSHOT_POLL_INTERVAL_MS = 1_500L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var currentJob: Job? = null
