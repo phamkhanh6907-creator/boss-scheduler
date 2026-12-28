@@ -47,6 +47,11 @@
             android:exported="false"
             android:label="Crop Button Template" />
 
+        <activity
+            android:name=".ui.TapPositionPickerActivity"
+            android:exported="false"
+            android:label="Auto-Click Tap Picker" />
+
         <service
             android:name=".automation.BossAccessibilityService"
             android:exported="false"

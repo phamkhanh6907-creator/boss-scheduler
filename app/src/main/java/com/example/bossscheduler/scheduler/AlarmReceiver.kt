@@ -35,7 +35,7 @@ class AlarmReceiver : BroadcastReceiver() {
 
         val km = context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         if (!km.isKeyguardLocked || !km.isKeyguardSecure) {
-            // Phone is unlocked (or using Extend Unlock): run immediately.
+            // Phone is unlocked or has no PIN/password: run immediately.
             TaskRunner.start(context, "Schedule $scheduleTime", profileId)
         } else {
             // Phone has a PIN/password lock screen: mark pending and ask the user to unlock.

@@ -41,6 +41,7 @@ class MainActivity : AppCompatActivity() {
 
     private var pendingStepType: StepType? = null
     private var pendingStepName: String = ""
+    private var pendingPickMode: String = "CROP"
     private var selectedProfileId: String = ScheduleEntry.DEFAULT_PROFILE_ID
 
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -59,10 +60,45 @@ class MainActivity : AppCompatActivity() {
         ActivityResultContracts.GetContent()
     ) { uri ->
         if (uri != null) {
-            val intent = Intent(this, TemplateCropActivity::class.java).apply {
-                putExtra(TemplateCropActivity.EXTRA_IMAGE_URI, uri.toString())
+            if (pendingPickMode == "TAP_PICKER") {
+                val intent = Intent(this, TapPositionPickerActivity::class.java).apply {
+                    putExtra(TapPositionPickerActivity.EXTRA_IMAGE_URI, uri.toString())
+                }
+                tapPickerLauncher.launch(intent)
+            } else {
+                val intent = Intent(this, TemplateCropActivity::class.java).apply {
+                    putExtra(TemplateCropActivity.EXTRA_IMAGE_URI, uri.toString())
+                }
+                cropTemplateLauncher.launch(intent)
             }
-            cropTemplateLauncher.launch(intent)
+        }
+    }
+
+    private val tapPickerLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            val xs = result.data?.getFloatArrayExtra(TapPositionPickerActivity.EXTRA_XS) ?: return@registerForActivityResult
+            val ys = result.data?.getFloatArrayExtra(TapPositionPickerActivity.EXTRA_YS) ?: return@registerForActivityResult
+            val newSteps = xs.indices.map { i ->
+                TaskStep(
+                    name = "Auto-Tap #${i + 1} (${(xs[i] * 100).toInt()}%, ${(ys[i] * 100).toInt()}%)",
+                    type = StepType.TAP_POSITION,
+                    tapXRatio = xs[i],
+                    tapYRatio = ys[i],
+                    delayAfterMs = 1_000L
+                )
+            }
+            val profiles = repo.loadConfig().profiles.map { profile ->
+                if (profile.id == selectedProfileId) {
+                    profile.copy(steps = profile.steps + newSteps)
+                } else {
+                    profile
+                }
+            }
+            repo.saveProfiles(profiles)
+            renderSteps()
+            Toast.makeText(this, "Added ${newSteps.size} auto-click taps!", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -380,6 +416,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun showAddStepDialog() {
         val options = arrayOf(
+            "Auto-Click: Tap 1-6+ Places on Screenshot",
             "Find & Tap Button (Crop Image)",
             "Wait for UI / Boss Result (Crop Image)",
             "Wait Fixed Seconds",
@@ -390,11 +427,15 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Add Task Step")
             .setItems(options) { _, which ->
                 when (which) {
-                    0 -> promptStepNameAndPickImage(StepType.FIND_AND_TAP)
-                    1 -> promptStepNameAndPickImage(StepType.WAIT_FOR_TEMPLATE)
-                    2 -> promptWaitSeconds()
-                    3 -> promptTapPosition()
-                    4 -> addSimpleStep(TaskStep(name = "Press Back", type = StepType.PRESS_BACK))
+                    0 -> {
+                        pendingPickMode = "TAP_PICKER"
+                        pickImageLauncher.launch("image/*")
+                    }
+                    1 -> promptStepNameAndPickImage(StepType.FIND_AND_TAP)
+                    2 -> promptStepNameAndPickImage(StepType.WAIT_FOR_TEMPLATE)
+                    3 -> promptWaitSeconds()
+                    4 -> promptTapPosition()
+                    5 -> addSimpleStep(TaskStep(name = "Press Back", type = StepType.PRESS_BACK))
                 }
             }
             .show()
@@ -408,6 +449,7 @@ class MainActivity : AppCompatActivity() {
             .setTitle("Step Name")
             .setView(wrapDialogInput(input))
             .setPositiveButton("Pick Screenshot") { _, _ ->
+                pendingPickMode = "CROP"
                 pendingStepType = type
                 pendingStepName = input.text.toString().trim()
                 pickImageLauncher.launch("image/*")
