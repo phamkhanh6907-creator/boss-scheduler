@@ -73,7 +73,7 @@ object TaskRunner {
             try {
                 Log.i(TAG, "Launching ${config.targetPackage}")
                 launchIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                appContext.startActivity(launchIntent)
+                service.startActivity(launchIntent)
 
                 delay(config.launchWaitMs)
 
